@@ -11,7 +11,9 @@
   "mixins": [
     "advancements.PlayerAdvancementsMixin",
     "advancements.PlayerMixin",
-    "chalk_item_particles.LivingEntityMixin",
+    "chalk_dyeing.DyedItemColorMixin",
+    "chalk_dyeing.DyeRecipeMixin",
+    "chalk_item_particles.LivingEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

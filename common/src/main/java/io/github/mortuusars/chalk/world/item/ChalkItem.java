@@ -10,6 +10,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +26,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class ChalkItem extends Item implements MarkDrawable {
@@ -136,5 +141,49 @@ public class ChalkItem extends Item implements MarkDrawable {
         if (color != 0xFFFFFF) stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
         if (damage > 0) stack.setDamageValue(damage);
         return stack;
+    }
+
+    public static DyedItemColor applyDyes(DyedItemColor currentDye, List<DyeColor> dyes, ChalkItem chalkItem, ItemStack chalkStack) {
+        // Copied DyedItemColor#applyDyes to use the chalk colors instead of default ones
+        // Maybe there's a better way to do this, but I haven't found one
+
+        int redTotal = 0;
+        int greenTotal = 0;
+        int blueTotal = 0;
+        int intensityTotal = 0;
+        int colorCount = 0;
+        if (currentDye != null) {
+            int red = ARGB.red(currentDye.rgb());
+            int green = ARGB.green(currentDye.rgb());
+            int blue = ARGB.blue(currentDye.rgb());
+            intensityTotal += Math.max(red, Math.max(green, blue));
+            redTotal += red;
+            greenTotal += green;
+            blueTotal += blue;
+            colorCount++;
+        }
+
+        for (DyeColor dye : dyes) {
+            int color = chalkItem.getColorFromDye(chalkStack, dye); // A single line has changed from the original method
+            int red = ARGB.red(color);
+            int green = ARGB.green(color);
+            int blue = ARGB.blue(color);
+            intensityTotal += Math.max(red, Math.max(green, blue));
+            redTotal += red;
+            greenTotal += green;
+            blueTotal += blue;
+            colorCount++;
+        }
+
+        int red = redTotal / colorCount;
+        int green = greenTotal / colorCount;
+        int blue = blueTotal / colorCount;
+        float averageIntensity = (float)intensityTotal / colorCount;
+        float resultIntensity = Math.max(red, Math.max(green, blue));
+        red = (int)(red * averageIntensity / resultIntensity);
+        green = (int)(green * averageIntensity / resultIntensity);
+        blue = (int)(blue * averageIntensity / resultIntensity);
+        int rgb = ARGB.color(0, red, green, blue);
+        return new DyedItemColor(rgb);
     }
 }
