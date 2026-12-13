@@ -18,7 +18,7 @@ dependencies {
 
     localRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
     localRuntime("maven.modrinth:modmenu:${modmenu_version}")
-    localRuntime("maven.modrinth:jade:${jade_version}+fabric")
+    // localRuntime("maven.modrinth:jade:${jade_version}+fabric")
     localRuntime("maven.modrinth:sodium:${sodium_version}-fabric")
 
     common(project(path: ":common")) { transitive false }
