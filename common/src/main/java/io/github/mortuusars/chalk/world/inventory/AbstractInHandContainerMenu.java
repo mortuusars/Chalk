@@ -78,8 +78,8 @@ public abstract class AbstractInHandContainerMenu extends AbstractContainerMenu 
             int slotX = x + index * 18;
             int slotY = y + 58;
             addSlot(index == getUsedSlot()
-                  ? new DisabledSlot(inventory, index, slotX, slotY)
-                  : new Slot(inventory, index, slotX, slotY));
+                  ? new DisabledSlot(inventory, index, slotX, slotY, Slot.Section.HOTBAR)
+                  : new Slot(inventory, index, slotX, slotY, Slot.Section.HOTBAR));
         }
 
         // Inventory
@@ -89,8 +89,8 @@ public abstract class AbstractInHandContainerMenu extends AbstractContainerMenu 
                 int slotX = x + column * 18;
                 int slotY = y + row * 18;
                 addSlot(index == getUsedSlot()
-                      ? new DisabledSlot(inventory, index, slotX, slotY)
-                      : new Slot(inventory, index, slotX, slotY));
+                      ? new DisabledSlot(inventory, index, slotX, slotY, Slot.Section.INVENTORY)
+                      : new Slot(inventory, index, slotX, slotY, Slot.Section.INVENTORY));
             }
         }
     }

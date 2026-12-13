@@ -85,8 +85,8 @@ public class ChalkBoxItem extends Item implements MarkDrawable, ApplicationTarge
     }
 
     @Override
-    public boolean shouldRenderSlotTooltipWhileCarrying(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
-        return ChalkBoxContents.canHold(carried);
+    public boolean canApplyCarried(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
+        return slot.allowModification(player) && ChalkBoxContents.canHold(carried);
     }
 
     // -- Bar

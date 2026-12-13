@@ -12,8 +12,8 @@ public class DisabledSlot extends Slot {
 
     private boolean active = true;
 
-    public DisabledSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+    public DisabledSlot(Container container, int slot, int x, int y, Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Override

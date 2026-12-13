@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -44,8 +43,8 @@ public enum GridCell implements StringRepresentable {
      */
     public static GridCell fromClickLocation(Vec3 clickLocation, Direction face) {
         Point2d coords = PositionUtils.getClickedBlockSpaceCoords(clickLocation, face);
-        int x = Mth.clamp((int) (coords.x() * 3), 0, 2);
-        int y = Mth.clamp((int) (coords.y() * 3), 0, 2);
+        int x = Math.clamp((int) (coords.x() * 3), 0, 2);
+        int y = Math.clamp((int) (coords.y() * 3), 0, 2);
         return VALUES[y * 3 + x];
     }
 }

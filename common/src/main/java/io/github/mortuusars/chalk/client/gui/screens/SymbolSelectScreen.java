@@ -19,7 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -206,8 +206,12 @@ public class SymbolSelectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        openAnimation = Mth.clamp((System.currentTimeMillis() - openTimestampMs) / 500f, 0f, 1f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
+
+        openAnimation = Math.clamp((System.currentTimeMillis() - openTimestampMs) / 500f, 0f, 1f);
         openAnimation = 1f - openAnimation;
         openAnimation *= openAnimation * openAnimation;
         openAnimation = 1f - openAnimation;
@@ -216,7 +220,7 @@ public class SymbolSelectScreen extends Screen {
 
         handleScreenEdgeScrolling(mouseY, partialTick);
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         try {
             extractMarks(graphics, mouseX, mouseY, partialTick);
@@ -231,11 +235,11 @@ public class SymbolSelectScreen extends Screen {
               ARGB.srgbLerp(openAnimation, 0x00000000, 0x44000000));
 
         if (maxScroll > 0) {
-            extractScrollBar(graphics, mouseX, mouseY, partialTick);
+            extractScrollBar(graphics, mouseX, mouseY);
         }
     }
 
-    public void extractScrollBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractScrollBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         scrollBarWidth = 3;
         scrollBarX = (int) (width - height * 0.2f);
         scrollBarYStart = (int) (height * 0.2f);
@@ -267,12 +271,12 @@ public class SymbolSelectScreen extends Screen {
         float screenScrollArea = Math.max(20, height * 0.1f);
 
         if (mouseY < screenScrollArea) {
-            float strength = Mth.clamp((screenScrollArea - mouseY) / screenScrollArea, 0, 1);
+            float strength = Math.clamp((screenScrollArea - mouseY) / screenScrollArea, 0, 1);
             scroll(-height * (0.15f * strength * partialTick));
         }
 
         if (mouseY > height - screenScrollArea) {
-            float strength = Mth.clamp((mouseY - (height - screenScrollArea)) / screenScrollArea, 0, 1);
+            float strength = Math.clamp((mouseY - (height - screenScrollArea)) / screenScrollArea, 0, 1);
             scroll(height * (0.15f * strength * partialTick));
         }
     }
@@ -326,7 +330,7 @@ public class SymbolSelectScreen extends Screen {
                         hoveredMark = mark;
                     }
 
-                    renderMarkButton(graphics, mouseX, mouseY, mark, markX, y, isHovering);
+                    renderMarkButton(graphics, mark, markX, y, isHovering);
                 }
 
                 y += SYMBOL_SIZE + SYMBOL_SPACING;
@@ -336,11 +340,11 @@ public class SymbolSelectScreen extends Screen {
         graphics.pose().popMatrix();
 
         if (hoveredMark != null) {
-            extractMarkTooltip(graphics, mouseX, mouseY + SYMBOL_SIZE, partialTick, hoveredMark);
+            extractMarkTooltip(graphics, mouseX, mouseY + SYMBOL_SIZE, hoveredMark);
         }
     }
 
-    public void extractMarkTooltip(GuiGraphicsExtractor graphics, int x, int y, float partialTick, Mark mark) {
+    public void extractMarkTooltip(GuiGraphicsExtractor graphics, int x, int y, Mark mark) {
         mark.symbol().unwrapKey()
               .map(ResourceKey::identifier)
               .ifPresent(location -> {
@@ -369,19 +373,19 @@ public class SymbolSelectScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fillGradient(0, 0, width, height,
               ARGB.srgbLerp(openAnimation, 0x00000000, 0x40000000),
               ARGB.srgbLerp(openAnimation, 0x00000000, 0x40000000));
     }
 
-    protected void renderMarkButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Mark mark, int x, int y, boolean isHovering) {
+    protected void renderMarkButton(GuiGraphicsExtractor graphics, Mark mark, int x, int y, boolean isHovering) {
         Identifier borderSprite = isHovering
               ? BORDER_HOVERED_SPRITE
               : mark.symbol().value().supporterOnly()
               ? BORDER_GOLD_SPRITE
               : BORDER_REGULAR_SPRITE;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, borderSprite, x - SYMBOL_BORDER_THICKNESS, y - SYMBOL_BORDER_THICKNESS,
+        graphics.blitSprite(GuiPipeline.TEXTURED, borderSprite, x - SYMBOL_BORDER_THICKNESS, y - SYMBOL_BORDER_THICKNESS,
               SYMBOL_SIZE + SYMBOL_BORDER_THICKNESS * 2, SYMBOL_SIZE + SYMBOL_BORDER_THICKNESS * 2);
 
         renderBlockSurface(graphics, x, y);
@@ -389,7 +393,7 @@ public class SymbolSelectScreen extends Screen {
         graphics.pose().pushMatrix();
         float rotation = calculateMarkRoration(mark);
         graphics.pose().rotateAbout((float)Math.toRadians(rotation), x + SYMBOL_SIZE / 2f, y + SYMBOL_SIZE / 2f);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, mark.symbol().value().texture().withPrefix("textures/").withSuffix(".png"),
+        graphics.blit(GuiPipeline.TEXTURED, mark.symbol().value().texture().withPrefix("textures/").withSuffix(".png"),
               x, y, 0, 0, SYMBOL_SIZE, SYMBOL_SIZE, 16, 16, 16, 16, ARGB.multiplyAlpha(color, openAnimation));
         graphics.pose().popMatrix();
 
@@ -441,7 +445,7 @@ public class SymbolSelectScreen extends Screen {
                     }
                 }
 
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, material.sprite(), x, y, SYMBOL_SIZE, SYMBOL_SIZE, tint);
+                graphics.blitSprite(GuiPipeline.TEXTURED, material.sprite(), x, y, SYMBOL_SIZE, SYMBOL_SIZE, tint);
             }
         }
     }
@@ -542,6 +546,6 @@ public class SymbolSelectScreen extends Screen {
     }
 
     public void scrollTo(double position) {
-        scroll = (float)Mth.clamp(position, 0, maxScroll);
+        scroll = (float)Math.clamp(position, 0, maxScroll);
     }
 }

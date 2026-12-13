@@ -29,7 +29,7 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
         addSlotListener(new ContainerListener() {
             @Override
             public void slotChanged(@NonNull AbstractContainerMenu container, int slotIndex, @NonNull ItemStack itemStack) {
-                containerChanged(slotIndex, itemStack);
+                containerChanged(slotIndex);
             }
 
             @Override
@@ -60,7 +60,7 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
         return new SimpleContainer(items.stream().limit(ChalkBoxContents.SLOTS).toArray(ItemStack[]::new));
     }
 
-    protected void containerChanged(int slotIndex, ItemStack itemStack) {
+    protected void containerChanged(int slotIndex) {
         if (!containerInitialized && getPlayer().level().isClientSide()) {
             return;
         }
@@ -86,7 +86,7 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
                 int x = chalkSlotsX + column * 18;
                 int y = chalkSlotsY + row * 18;
 
-                addSlot(new Slot(getContainer(), index, x, y) {
+                addSlot(new Slot(getContainer(), index, x, y, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(@NonNull ItemStack stack) {
                         return ChalkBoxContents.canHold(getContainerSlot(), stack);
@@ -95,7 +95,7 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
             }
         }
 
-        addSlot(new Slot(getContainer(), ChalkBoxContents.GLOWINGS_SLOT, 134, 35) {
+        addSlot(new Slot(getContainer(), ChalkBoxContents.GLOWINGS_SLOT, 134, 35, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(@NonNull ItemStack stack) {
                 return isGlowEnabled() && ChalkBoxContents.canHold(getContainerSlot(), stack);

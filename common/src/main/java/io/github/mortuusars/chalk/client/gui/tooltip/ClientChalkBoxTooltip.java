@@ -7,7 +7,7 @@ import io.github.mortuusars.chalk.world.item.component.ChalkBoxContents;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -56,7 +56,7 @@ public class ClientChalkBoxTooltip implements ClientTooltipComponent {
 
     @Override
     public void extractImage(@NonNull Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOTS_SPRITE, x, y, 58, 60);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SLOTS_SPRITE, x, y, 58, 60);
 
         int selectedIndex = contents.selected();
         int index = 0;
@@ -66,11 +66,11 @@ public class ClientChalkBoxTooltip implements ClientTooltipComponent {
                 int slotY = y + column * 18 + 3;
 
                 if (index == selectedIndex) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChalkBoxScreen.SELECTED_CHALK_SLOT_OVERLAY_SPRITE, slotX - 1, slotY - 1, 20, 20);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, ChalkBoxScreen.SELECTED_CHALK_SLOT_OVERLAY_SPRITE, slotX - 1, slotY - 1, 20, 20);
                 }
 
                 if (contents.getItem(index).isEmpty()) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChalkBoxScreen.CHALK_SLOT_PLACEHOLDER_SPRITE, slotX, slotY, 18, 18);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, ChalkBoxScreen.CHALK_SLOT_PLACEHOLDER_SPRITE, slotX, slotY, 18, 18);
                 }
 
                 extractSlotItem(font, graphics, index, slotX, slotY);
@@ -80,10 +80,10 @@ public class ClientChalkBoxTooltip implements ClientTooltipComponent {
         }
 
         if (shouldShowGlow()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GLOWING_SPRITE, x + 58, y + 18, 28, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GLOWING_SPRITE, x + 58, y + 18, 28, 24);
 
             if (contents.getItem(index).isEmpty()) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChalkBoxScreen.GLOWING_SLOT_PLACEHOLDER_SPRITE, x + 59, y + 21, 18, 18);
+                graphics.blitSprite(GuiPipeline.TEXTURED, ChalkBoxScreen.GLOWING_SLOT_PLACEHOLDER_SPRITE, x + 59, y + 21, 18, 18);
             }
 
             extractSlotItem(font, graphics, index, x + 59, y + 21);
@@ -93,7 +93,7 @@ public class ClientChalkBoxTooltip implements ClientTooltipComponent {
                 int maxGlow = Config.Server.CHALK_BOX_GLOWING_AMOUNT_PER_ITEM.get();
                 int barSize = currentGlow == maxGlow ? 18 : 2 + Math.round((currentGlow - 1) * 14f / (maxGlow - 2));
                 int glowingBarFillLevel = Math.min(ChalkBoxScreen.GLOW_BAR_HEIGHT, barSize);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChalkBoxScreen.GLOW_BAR_SPRITE, 5, 18, 0, 18 - glowingBarFillLevel,
+                graphics.blitSprite(GuiPipeline.TEXTURED, ChalkBoxScreen.GLOW_BAR_SPRITE, 5, 18, 0, 18 - glowingBarFillLevel,
                       x + 79, y + 21 + 18 - glowingBarFillLevel, 5, glowingBarFillLevel);
             }
         }

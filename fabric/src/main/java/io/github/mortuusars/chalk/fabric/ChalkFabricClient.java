@@ -1,6 +1,6 @@
 package io.github.mortuusars.chalk.fabric;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.client.ConfigScreenFactoryRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.client.ConfigScreenFactoryRegistry;
 import io.github.mortuusars.chalk.Chalk;
 import io.github.mortuusars.chalk.ChalkClient;
 import io.github.mortuusars.chalk.client.ChalkBoxGlowingProperty;
@@ -11,10 +11,12 @@ import io.github.mortuusars.chalk.fabric.client.FabricMarkModel;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.minecraft.client.color.item.ItemTintSources;
+import io.github.mortuusars.chalk.world.inventory.ChalkBoxMenu;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import fuzs.forgeconfigapiport.fabric.neoforge.client.gui.ConfigurationScreen;
 
 public class ChalkFabricClient implements ClientModInitializer {
     @Override
@@ -28,11 +30,12 @@ public class ChalkFabricClient implements ClientModInitializer {
 
         ConfigScreenFactoryRegistry.INSTANCE.register(Chalk.ID, ConfigurationScreen::new);
 
-        ItemTintSources.ID_MAPPER.put(Chalk.resource("chalk_box_chalk_color"), ChalkBoxTintSource.CODEC);
-        SelectItemModelProperties.ID_MAPPER.put(Chalk.resource("glowing"), ChalkBoxGlowingProperty.TYPE);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, Chalk.resource("chalk_box_chalk_color"), ChalkBoxTintSource.CODEC);
+        Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, Chalk.resource("glowing"), ChalkBoxGlowingProperty.TYPE);
 
         BlockColorRegistry.register(MarkBlockColor.allFaces(), Chalk.Blocks.MARK.get());
 
-        MenuScreens.register(Chalk.MenuTypes.CHALK_BOX.get(), ChalkBoxScreen::new);
+        MenuScreens.ScreenConstructor<ChalkBoxMenu, ChalkBoxScreen> chalkBoxScreen = ChalkBoxScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(Chalk.MenuTypes.CHALK_BOX.get()), chalkBoxScreen);
     }
 }

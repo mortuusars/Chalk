@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -21,9 +22,12 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.CommonColors;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class ChalkItem extends Item implements MarkDrawable {
@@ -127,8 +131,29 @@ public class ChalkItem extends Item implements MarkDrawable {
 
     // --
 
+    public static Map<DyeColor, Integer> DEFAULT_COLORS = Util.make(new HashMap<>(), map -> {
+        map.put(DyeColor.WHITE, 0xFFFFFF);
+        map.put(DyeColor.LIGHT_GRAY, 0xBDBFBE);
+        map.put(DyeColor.GRAY, 0x818285);
+        map.put(DyeColor.BLACK, 0x2C2D2E);
+        map.put(DyeColor.BROWN, 0xBF7B43);
+        map.put(DyeColor.RED, 0xF55A49);
+        map.put(DyeColor.ORANGE, 0xFF9A3D);
+        map.put(DyeColor.YELLOW, 0xFFDB4A);
+        map.put(DyeColor.LIME, 0xAAF048);
+        map.put(DyeColor.GREEN, 0x78C73C);
+        map.put(DyeColor.CYAN, 0x37DCD2);
+        map.put(DyeColor.LIGHT_BLUE, 0x95E3FD);
+        map.put(DyeColor.BLUE, 0x5583F8);
+        map.put(DyeColor.PURPLE, 0xC061FF);
+        map.put(DyeColor.MAGENTA, 0xF85EC4);
+        map.put(DyeColor.PINK, 0xFF87A9);
+    });
+
     public static int getColorFromDye(DyeColor dye) {
-        return Config.Server.CHALK_COLORS.getOrDefault(dye, dye.getTextureDiffuseColor());
+        return Config.Server.SPEC.isLoaded()
+              ? Config.Server.CHALK_COLORS.getOrDefault(dye, CommonColors.TEXTURE_TINT_COLORS.pick(dye))
+              : DEFAULT_COLORS.getOrDefault(dye, CommonColors.TEXTURE_TINT_COLORS.pick(dye));
     }
 
     public static ItemStack create(int color, int damage) {
