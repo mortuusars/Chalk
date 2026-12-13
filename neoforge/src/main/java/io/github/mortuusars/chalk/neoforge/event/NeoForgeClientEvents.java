@@ -7,7 +7,11 @@ import io.github.mortuusars.chalk.client.render.MarkBlockColor;
 import io.github.mortuusars.chalk.client.ChalkBoxGlowingProperty;
 import io.github.mortuusars.chalk.client.ChalkBoxTintSource;
 import io.github.mortuusars.chalk.neoforge.client.NeoForgeMarkModel;
+import io.github.mortuusars.chalk.world.inventory.ChalkBoxMenu;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,8 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.Map;
 
@@ -28,18 +31,15 @@ public class NeoForgeClientEvents {
     }
 
     @SubscribeEvent
-    private static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(Chalk.MenuTypes.CHALK_BOX.get(), ChalkBoxScreen::new);
-    }
-
-    @SubscribeEvent
-    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(Chalk.resource("chalk_box_chalk_color"), ChalkBoxTintSource.CODEC);
-    }
-
-    @SubscribeEvent
-    private static void registerSelectItemModelProperties(RegisterSelectItemModelPropertyEvent event) {
-        event.register(Chalk.resource("glowing"), ChalkBoxGlowingProperty.TYPE);
+    private static void registerClientRegistryEntries(RegisterEvent event) {
+        event.register(ClientRegistries.MENU_SCREEN, helper -> {
+            MenuScreens.ScreenConstructor<ChalkBoxMenu, ChalkBoxScreen> chalkBoxScreen = ChalkBoxScreen::new;
+            helper.register(BuiltInRegistries.MENU.getKey(Chalk.MenuTypes.CHALK_BOX.get()), chalkBoxScreen);
+        });
+        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE,
+              helper -> helper.register(Chalk.resource("chalk_box_chalk_color"), ChalkBoxTintSource.CODEC));
+        event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE,
+              helper -> helper.register(Chalk.resource("glowing"), ChalkBoxGlowingProperty.TYPE));
     }
 
     @SubscribeEvent

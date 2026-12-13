@@ -6,7 +6,10 @@ import io.github.mortuusars.chalk.world.item.component.ChalkBoxContents;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -44,17 +47,17 @@ public class ChalkBoxScreen extends AbstractInHandContainerScreen<ChalkBoxMenu> 
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         selectedSlot = getMenu().getSelectedSlot();
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override
     protected void extractBackgroundBase(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackgroundBase(graphics, mouseX, mouseY, partialTick);
         if (getMenu().isGlowEnabled()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 133, topPos + 34, imageWidth, 0, 25, 18, 256, 256);
-            extractGlowingBar(graphics, mouseX, mouseY, partialTick);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + 133, topPos + 34, imageWidth, 0, 25, 18, 256, 256);
+            extractGlowingBar(graphics);
         }
     }
 
@@ -63,22 +66,22 @@ public class ChalkBoxScreen extends AbstractInHandContainerScreen<ChalkBoxMenu> 
         super.extractSlotBackground(graphics, slot, mouseX, mouseY, partialTick);
 
         if (slot.index == selectedSlot) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTED_CHALK_SLOT_OVERLAY_SPRITE, slot.x - 2, slot.y - 2, 20, 20);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SELECTED_CHALK_SLOT_OVERLAY_SPRITE, slot.x - 2, slot.y - 2, 20, 20);
         } else if (!slot.hasItem() && slot.index < ChalkBoxContents.CHALK_SLOTS) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHALK_SLOT_PLACEHOLDER_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CHALK_SLOT_PLACEHOLDER_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
         } else if (getMenu().isGlowEnabled() && slot.index == ChalkBoxContents.GLOWINGS_SLOT && !slot.hasItem()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GLOWING_SLOT_PLACEHOLDER_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GLOWING_SLOT_PLACEHOLDER_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
         }
     }
 
-    protected void extractGlowingBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractGlowingBar(GuiGraphicsExtractor graphics) {
         int currentGlow = getMenu().getGlow();
         int maxGlow = getMenu().getMaxGlow();
         int barSize = currentGlow == 0 ? 0
               : currentGlow == maxGlow ? 18
               : 2 + Math.round((currentGlow - 1) * 14f / (maxGlow - 2));
         int glowingBarFillLevel = Math.min(GLOW_BAR_HEIGHT, barSize);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GLOW_BAR_SPRITE, 5, 18, 0, 18 - glowingBarFillLevel,
+        graphics.blitSprite(GuiPipeline.TEXTURED, GLOW_BAR_SPRITE, 5, 18, 0, 18 - glowingBarFillLevel,
               leftPos + 153, topPos + 34 + 18 - glowingBarFillLevel, 5, glowingBarFillLevel);
     }
 
@@ -100,25 +103,32 @@ public class ChalkBoxScreen extends AbstractInHandContainerScreen<ChalkBoxMenu> 
     }
 
     @Override
-    protected @NotNull List<Component> getTooltipFromContainerItem(@NonNull ItemStack stack) {
-        List<Component> lines = super.getTooltipFromContainerItem(stack);
-        if (hoveredSlot != null && hoveredSlot.index < ChalkBoxContents.CHALK_SLOTS && hoveredSlot.getItem().equals(stack)) {
-            lines = new ArrayList<>(lines);
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : getMenu().slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, this::createSlotTooltip));
+        }
+        setSlotWidgets(widgets);
+    }
+
+    protected Tooltip createSlotTooltip(Slot slot, ItemStack stack) {
+        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, stack));
+        if (slot.index < ChalkBoxContents.CHALK_SLOTS) {
             lines.add(Component.translatable("item.chalk.chalk_box.tooltip.alt_select"));
         }
-
-        return lines;
+        return Tooltip.createForItem(lines, stack);
     }
 
     @Override
-    protected void slotClicked(@NonNull Slot slot, int slotId, int buttonNum, @NonNull ContainerInput containerInput) {
-        if (Minecrft.get().hasAltDown() && slotId >= 0 && slotId < ChalkBoxContents.CHALK_SLOTS && slot.hasItem()) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, @NonNull ContainerInput containerInput) {
+        if (Minecrft.get().hasAltDown() && slotId >= 0 && slotId < ChalkBoxContents.CHALK_SLOTS
+              && slotWidget != null && slotWidget.slot().hasItem()) {
             getMenu().setSelectedSlot(slotId);
             slotId += 100;
             assert minecraft.gameMode != null;
             minecraft.gameMode.handleInventoryButtonClick(getMenu().containerId, slotId);
             return;
         }
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
     }
 }

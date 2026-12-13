@@ -21,6 +21,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.CommonColors;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -128,7 +129,7 @@ public class ChalkItem extends Item implements MarkDrawable {
     // --
 
     public static int getColorFromDye(DyeColor dye) {
-        return Config.Server.CHALK_COLORS.getOrDefault(dye, dye.getTextureDiffuseColor());
+        return Config.Server.CHALK_COLORS.getOrDefault(dye, CommonColors.TEXTURE_TINT_COLORS.pick(dye));
     }
 
     public static ItemStack create(int color, int damage) {

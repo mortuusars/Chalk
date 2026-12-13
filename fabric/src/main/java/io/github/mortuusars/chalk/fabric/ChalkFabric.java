@@ -1,7 +1,7 @@
 package io.github.mortuusars.chalk.fabric;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
 import io.github.mortuusars.chalk.Chalk;
 import io.github.mortuusars.chalk.Config;
 import io.github.mortuusars.chalk.world.chalk.ChalkColors;
@@ -23,24 +23,24 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 
 public class ChalkFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Chalk.init();
 
-        ConfigRegistry.INSTANCE.register(Chalk.ID, ModConfig.Type.SERVER, Config.Server.SPEC);
-        ConfigRegistry.INSTANCE.register(Chalk.ID, ModConfig.Type.COMMON, Config.Common.SPEC);
+        ConfigRegistry.INSTANCE.register(Chalk.ID, ModConfig.Type.SYNCED, Config.Server.SPEC);
+        ConfigRegistry.INSTANCE.register(Chalk.ID, ModConfig.Type.LOCAL, Config.Common.SPEC);
         ConfigRegistry.INSTANCE.register(Chalk.ID, ModConfig.Type.CLIENT, Config.Client.SPEC);
 
         ModConfigEvents.loading(Chalk.ID).register(config -> {
-            if (config.getType() == ModConfig.Type.SERVER) {
+            if (config.getType() == ModConfig.Type.SYNCED) {
                 Config.Server.loading();
             }
         });
         ModConfigEvents.reloading(Chalk.ID).register(config -> {
-            if (config.getType() == ModConfig.Type.SERVER) {
+            if (config.getType() == ModConfig.Type.SYNCED) {
                 Config.Server.reloading();
             }
         });

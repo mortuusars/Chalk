@@ -4,7 +4,7 @@ import io.github.mortuusars.chalk.world.inventory.AbstractInHandContainerMenu;
 import io.github.mortuusars.chalk.world.inventory.slot.DisabledSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,16 +30,25 @@ public class AbstractInHandContainerScreen<T extends AbstractInHandContainerMenu
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         updateButtons();
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
+        extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    @Override
+    public void extractContents(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         graphics.pose().pushMatrix();
         graphics.pose().translate(leftPos, topPos);
         for (Slot slot : getMenu().slots) {
-            extractSlotOverlay(graphics, slot, mouseX, mouseY, partialTick);
+            extractSlotOverlay(graphics, slot);
         }
         graphics.pose().popMatrix();
-        extractTooltip(graphics, mouseX, mouseY);
+    }
+
+    protected void extractTooltip(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+
     }
 
     protected void updateButtons() {
@@ -47,8 +56,11 @@ public class AbstractInHandContainerScreen<T extends AbstractInHandContainerMenu
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
 
         extractBackgroundBase(graphics, mouseX, mouseY, partialTick);
 
@@ -61,16 +73,16 @@ public class AbstractInHandContainerScreen<T extends AbstractInHandContainerMenu
     }
 
     protected void extractBackgroundBase(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     protected void extractSlotBackground(@NonNull GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, float partialTick) {
 
     }
 
-    protected void extractSlotOverlay(@NonNull GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, float partialTick) {
+    protected void extractSlotOverlay(@NonNull GuiGraphicsExtractor graphics, Slot slot) {
         if (shouldShowDisabledOverlayOver(slot)) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DisabledSlot.OVERLAY_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, DisabledSlot.OVERLAY_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
         }
     }
 

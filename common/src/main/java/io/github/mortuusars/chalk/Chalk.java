@@ -29,8 +29,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -80,7 +80,7 @@ public class Chalk {
                     .noCollision()
                     .noTerrainParticles()
                     .lightLevel(state -> state.getValue(MarkBlock.GLOWING) ? 5 : 0)
-                    .sound(SoundType.NETHER_WART)));
+                    .sound(BlockSoundSets.NETHER_WART)));
 
         static void init() {
         }
