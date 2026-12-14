@@ -145,10 +145,15 @@ public class LootTables {
         }
 
         private UniformContainerBase.Builder<?> chalk(DyeColor color, int weight) {
-            return LootItem.lootTableItem(Chalk.Items.CHALK.get())
-                  .apply(SetComponentsFunction.setComponent(DataComponents.DYED_COLOR,
-                        new DyedItemColor(ChalkItem.getColorFromDye(color))))
+            UniformContainerBase.Builder<?> builder = LootItem.lootTableItem(Chalk.Items.CHALK.get())
                   .setWeight(weight);
+
+            if (color != DyeColor.WHITE) {
+               builder.apply(SetComponentsFunction.setComponent(DataComponents.DYED_COLOR,
+                      new DyedItemColor(ChalkItem.getColorFromDye(color))));
+            }
+
+            return builder;
         }
 
         private UniformContainerBase.Builder<?> chalkBox(List<Optional<ItemStackTemplate>> items, int glowAmount) {

@@ -132,8 +132,29 @@ public class ChalkItem extends Item implements MarkDrawable {
 
     // --
 
+    public static Map<DyeColor, Integer> DEFAULT_COLORS = Util.make(new HashMap<>(), map -> {
+        map.put(DyeColor.WHITE, 0xFFFFFF);
+        map.put(DyeColor.LIGHT_GRAY, 0xBDBFBE);
+        map.put(DyeColor.GRAY, 0x818285);
+        map.put(DyeColor.BLACK, 0x2C2D2E);
+        map.put(DyeColor.BROWN, 0xBF7B43);
+        map.put(DyeColor.RED, 0xF55A49);
+        map.put(DyeColor.ORANGE, 0xFF9A3D);
+        map.put(DyeColor.YELLOW, 0xFFDB4A);
+        map.put(DyeColor.LIME, 0xAAF048);
+        map.put(DyeColor.GREEN, 0x78C73C);
+        map.put(DyeColor.CYAN, 0x37DCD2);
+        map.put(DyeColor.LIGHT_BLUE, 0x95E3FD);
+        map.put(DyeColor.BLUE, 0x5583F8);
+        map.put(DyeColor.PURPLE, 0xC061FF);
+        map.put(DyeColor.MAGENTA, 0xF85EC4);
+        map.put(DyeColor.PINK, 0xFF87A9);
+    });
+
     public static int getColorFromDye(DyeColor dye) {
-        return Config.Server.CHALK_COLORS.getOrDefault(dye, dye.getTextureDiffuseColor());
+        return Config.Server.SPEC.isLoaded()
+              ? Config.Server.CHALK_COLORS.getOrDefault(dye, dye.getTextureDiffuseColor())
+              : DEFAULT_COLORS.getOrDefault(dye, dye.getTextureDiffuseColor());
     }
 
     public static ItemStack create(int color, int damage) {
@@ -152,7 +173,7 @@ public class ChalkItem extends Item implements MarkDrawable {
         int blueTotal = 0;
         int intensityTotal = 0;
         int colorCount = 0;
-        if (currentDye != null) {
+        if (currentDye != null && currentDye.rgb() != 0xFFFFFF) {
             int red = ARGB.red(currentDye.rgb());
             int green = ARGB.green(currentDye.rgb());
             int blue = ARGB.blue(currentDye.rgb());
