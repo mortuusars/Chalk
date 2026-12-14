@@ -182,6 +182,8 @@ public class Chalk {
     }
 
     public static class LootTables {
+        public static final ResourceKey<LootTable> ABANDONED_CAMP_CHALKS =
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Chalk.resource("chests/abandoned_camp_chalks"));
         public static final ResourceKey<LootTable> ABANDONED_MINESHAFT_CHALKS =
               ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Chalk.resource("chests/abandoned_mineshaft_chalks"));
         public static final ResourceKey<LootTable> DESERT_PYRAMID_CHALKS =
