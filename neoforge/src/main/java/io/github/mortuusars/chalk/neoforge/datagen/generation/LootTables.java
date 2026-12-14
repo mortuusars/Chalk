@@ -1,7 +1,6 @@
 package io.github.mortuusars.chalk.neoforge.datagen.generation;
 
 import io.github.mortuusars.chalk.Chalk;
-import io.github.mortuusars.chalk.Config;
 import io.github.mortuusars.chalk.world.item.ChalkItem;
 import io.github.mortuusars.chalk.world.item.component.ChalkBoxContents;
 import net.minecraft.core.HolderLookup;
@@ -145,10 +144,15 @@ public class LootTables {
         }
 
         private LootPoolSingletonContainer.Builder<?> chalk(DyeColor color, int weight) {
-            return LootItem.lootTableItem(Chalk.Items.CHALK.get())
-                  .apply(SetComponentsFunction.setComponent(DataComponents.DYED_COLOR,
-                        new DyedItemColor(ChalkItem.getColorFromDye(color), true)))
+            LootPoolSingletonContainer.Builder<?> builder = LootItem.lootTableItem(Chalk.Items.CHALK.get())
                   .setWeight(weight);
+
+            if (color != DyeColor.WHITE) {
+                builder.apply(SetComponentsFunction.setComponent(DataComponents.DYED_COLOR,
+                      new DyedItemColor(ChalkItem.getColorFromDye(color), true)));
+            }
+
+            return builder;
         }
 
         private LootPoolSingletonContainer.Builder<?> chalkBox(List<ItemStack> items, int glowAmount) {

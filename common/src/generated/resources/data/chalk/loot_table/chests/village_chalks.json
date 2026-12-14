@@ -6,16 +6,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "components": {
-                "minecraft:dyed_color": {
-                  "rgb": -393218
-                }
-              },
-              "function": "minecraft:set_components"
-            }
-          ],
           "name": "chalk:chalk",
           "weight": 5
         },
@@ -25,7 +15,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -6447721
+                  "rgb": 12435390
                 }
               },
               "function": "minecraft:set_components"
@@ -40,7 +30,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -12103854
+                  "rgb": 8487557
                 }
               },
               "function": "minecraft:set_components"
@@ -55,7 +45,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -14869215
+                  "rgb": 2895150
                 }
               },
               "function": "minecraft:set_components"
@@ -70,7 +60,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -75715
+                  "rgb": 16767818
                 }
               },
               "function": "minecraft:set_components"
@@ -85,7 +75,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -12930086
+                  "rgb": 9823229
                 }
               },
               "function": "minecraft:set_components"
@@ -100,7 +90,7 @@
             {
               "components": {
                 "minecraft:dyed_color": {
-                  "rgb": -425955
+                  "rgb": 16751165
                 }
               },
               "function": "minecraft:set_components"

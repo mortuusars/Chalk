@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.6 - 2026-12-14
+- Fixed chalks using default dye colors, instead of brighter and more saturated custom ones
+
 ## 2.0.4 - 2026-11-27
 - Reduced Strength effect from eating Chalk from 30 to 20 seconds
 - Added `chalk.can_eat` server config option
