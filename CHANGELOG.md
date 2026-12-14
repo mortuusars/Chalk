@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.0.6 - 2026-12-14
+- Added chalks to Abandoned Camp barrels and chests
 - Fixed chalks using default dye colors, instead of brighter and more saturated custom ones
 
 ## 2.0.5 - 2026-11-27

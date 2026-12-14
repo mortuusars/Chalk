@@ -1,0 +1,17 @@
+{
+  "type": "chalk:add_table",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:barrels/abandoned_camp_barrel"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:chests/abandoned_camp_common_chest"
+      }
+    ]
+  },
+  "table": "chalk:chests/abandoned_camp_chalks"
+}

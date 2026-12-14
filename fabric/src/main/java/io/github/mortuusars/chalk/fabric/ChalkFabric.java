@@ -77,6 +77,13 @@ public class ChalkFabric implements ModInitializer {
             return;
         }
 
+        if (BuiltInLootTables.ABANDONED_CAMP_BARREL.equals(tableKey)
+              || BuiltInLootTables.ABANDONED_CAMP_COMMON_CHEST.equals(tableKey)) {
+            registries.get(Chalk.LootTables.ABANDONED_CAMP_CHALKS)
+                  .ifPresent(table -> builder.pool(LootPool.lootPool()
+                        .add(NestedLootTable.lootTableReference(table))
+                        .build()));
+        }
         if (BuiltInLootTables.ABANDONED_MINESHAFT.equals(tableKey)) {
             registries.get(Chalk.LootTables.ABANDONED_MINESHAFT_CHALKS)
                         .ifPresent(table -> builder.pool(LootPool.lootPool()

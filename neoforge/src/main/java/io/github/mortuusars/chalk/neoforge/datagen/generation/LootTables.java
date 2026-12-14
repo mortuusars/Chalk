@@ -34,6 +34,21 @@ public class LootTables {
 
         @Override
         public void run() {
+            context.accept(Chalk.LootTables.ABANDONED_CAMP_CHALKS,
+                  LootTable.lootTable().withPool(
+                        LootPool.lootPool()
+                              .setRolls(ContextIntProviders.exactly(2))
+                              .add(chalk(DyeColor.WHITE, 5))
+                              .add(chalk(DyeColor.LIGHT_GRAY, 4))
+                              .add(chalk(DyeColor.GRAY, 3))
+                              .add(chalk(DyeColor.BLACK, 2))
+                              .add(chalk(DyeColor.YELLOW, 5))
+                              .add(chalk(DyeColor.GREEN, 5))
+                              .add(chalk(DyeColor.LIGHT_BLUE, 5))
+                              .add(chalk(DyeColor.ORANGE, 5))
+                              .add(EmptyLootItem.emptyItem().setWeight(50))
+                  ));
+
             context.accept(Chalk.LootTables.ABANDONED_MINESHAFT_CHALKS,
                   LootTable.lootTable().withPool(
                         LootPool.lootPool()
