@@ -15,10 +15,11 @@ import java.util.List;
 
 @Mixin(DyedItemColor.class)
 public class DyedItemColorMixin {
+    @SuppressWarnings("LocalMayUseName")
     @WrapOperation(method = "applyDyes(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)Lnet/minecraft/world/item/ItemStack;",
           at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/DyedItemColor;applyDyes(Lnet/minecraft/world/item/component/DyedItemColor;Ljava/util/List;)Lnet/minecraft/world/item/component/DyedItemColor;"))
     private static DyedItemColor wrapApplyDyes(@Nullable DyedItemColor currentDye, List<DyeColor> dyes, Operation<DyedItemColor> original,
-                                               @Local(argsOnly = true, name = "itemStack") ItemStack itemStack) {
+                                               @Local(argsOnly = true) ItemStack itemStack) {
         if (itemStack.getItem() instanceof ChalkItem chalkItem) {
             return ChalkItem.applyDyes(currentDye, dyes, chalkItem, itemStack);
         }
