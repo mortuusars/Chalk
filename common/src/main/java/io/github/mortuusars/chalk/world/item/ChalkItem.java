@@ -174,7 +174,7 @@ public class ChalkItem extends Item implements MarkDrawable {
         int blueTotal = 0;
         int intensityTotal = 0;
         int colorCount = 0;
-        if (currentDye != null) {
+        if (currentDye != null && currentDye.rgb() != 0xFFFFFF) {
             int red = ARGB.red(currentDye.rgb());
             int green = ARGB.green(currentDye.rgb());
             int blue = ARGB.blue(currentDye.rgb());
