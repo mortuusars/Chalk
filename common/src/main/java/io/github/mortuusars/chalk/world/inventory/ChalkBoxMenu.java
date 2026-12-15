@@ -3,7 +3,9 @@ package io.github.mortuusars.chalk.world.inventory;
 import io.github.mortuusars.chalk.Chalk;
 import io.github.mortuusars.chalk.Config;
 import io.github.mortuusars.chalk.world.item.component.ChalkBoxContents;
+import io.github.mortuusars.mortaar.Registrar;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -37,6 +39,10 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
 
             }
         });
+    }
+
+    public ChalkBoxMenu(int id, Inventory inventory, MenuData data) {
+        this(id, inventory, data.hand());
     }
 
     @Override
@@ -169,7 +175,15 @@ public class ChalkBoxMenu extends AbstractInHandContainerMenu {
         }
     }
 
-    public static ChalkBoxMenu fromNetwork(int containerID, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
-        return new ChalkBoxMenu(containerID, playerInventory, buffer.readEnum(InteractionHand.class));
+    public record MenuData(InteractionHand hand) implements Registrar.MenuData<MenuData> {
+        public static final StreamCodec<RegistryFriendlyByteBuf, MenuData> STREAM_CODEC = StreamCodec.composite(
+              InteractionHand.STREAM_CODEC, MenuData::hand,
+              MenuData::new
+        );
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, MenuData> streamCodec() {
+            return STREAM_CODEC;
+        }
     }
 }

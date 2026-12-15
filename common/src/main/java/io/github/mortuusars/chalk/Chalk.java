@@ -139,7 +139,8 @@ public class Chalk {
     }
 
     public static class MenuTypes {
-        public static final Supplier<MenuType<ChalkBoxMenu>> CHALK_BOX = REGISTRAR.menuType("chalk_box", ChalkBoxMenu::fromNetwork);
+        public static final Supplier<MenuType<ChalkBoxMenu>> CHALK_BOX = REGISTRAR.menuType(
+              "chalk_box", ChalkBoxMenu::new, ChalkBoxMenu.MenuData.STREAM_CODEC);
 
         static void init() {
         }

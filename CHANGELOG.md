@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.7 - 2026-12-15
+- Use latest Mortaar version
+
 ## 2.0.6 - 26.4 - 2026-12-14
 - Ported to 26.4. Thanks to _pajicadvance_.
 

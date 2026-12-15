@@ -300,7 +300,7 @@ public class ChalkBoxItem extends Item implements MarkDrawable, ApplicationTarge
         SimpleMenuProvider menuProvider = new SimpleMenuProvider((containerID, playerInventory, _) ->
               new ChalkBoxMenu(containerID, playerInventory, hand), title);
 
-        Platform.openMenu(player, menuProvider, buffer -> buffer.writeEnum(hand));
+        Platform.openMenu(player, menuProvider, new ChalkBoxMenu.MenuData(hand));
 
         player.level().playSound(null, player.position().x, player.position().y, player.position().z,
               Chalk.SoundEvents.CHALK_BOX_OPEN.get(), SoundSource.PLAYERS,
