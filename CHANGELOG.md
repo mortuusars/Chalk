@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.8 - 2026-12-28
+- Added Czech translation
+
 ## 2.0.7 - 2026-12-15
 - Use latest Mortaar version
 
